@@ -12,6 +12,9 @@ const Blog = () => {
     const [data, setData] = useState(null)
     const [comments, setComments] = useState([])
 
+    const [name, setName] = useState('')
+    const [content, setContent] = useState('')
+
     const fetchBlogData = async () => {
         const data = blog_data.find(item => item._id === id)
         setData(data)
@@ -19,6 +22,21 @@ const Blog = () => {
 
     const fetchComments = async () => {
         setComments(comments_data)
+    }
+
+    const addComment = async (e) => {
+        e.preventDefault()
+
+        const newComment = {
+            name,
+            content,
+            createdAt: new Date()
+        }
+
+        setComments(prev => [...prev, newComment])
+
+        setName('')
+        setContent('')
     }
 
     useEffect(() => {
@@ -98,9 +116,15 @@ const Blog = () => {
                                         className='w-6'
                                     />
 
-                                    <p className='text-sm max-w-md ml-8'>
-                                        {items.content}
-                                    </p>
+                                    <div>
+                                        <p className='text-sm font-semibold'>
+                                            {items.name || 'User'}
+                                        </p>
+
+                                        <p className='text-sm'>
+                                            {items.content}
+                                        </p>
+                                    </div>
 
                                     <div className='absolute right-4 bottom-3 flex items-center gap-2 text-xs'>
                                         {moment(items.createdAt).fromNow()}
@@ -113,6 +137,47 @@ const Blog = () => {
 
                     </div>
 
+                    {/* Add Comment Section */}
+
+                    <div className='max-w-3xl mx-auto mt-10'>
+
+                        <p className='font-semibold mb-4'>
+                            Add your comment
+                        </p>
+
+                        <form
+                            onSubmit={addComment}
+                            className='flex flex-col items-start gap-4 max-w-lg'
+                        >
+
+                            <input
+                                onChange={(e) => setName(e.target.value)}
+                                value={name}
+                                type="text"
+                                placeholder='Name'
+                                required
+                                className='w-full p-2 border border-gray-300 rounded outline-none'
+                            />
+
+                            <textarea
+                                onChange={(e) => setContent(e.target.value)}
+                                value={content}
+                                placeholder='Comment'
+                                className='w-full p-2 border border-gray-300 rounded outline-none h-48'
+                                required
+                            ></textarea>
+
+                            <button
+                                type="submit"
+                                className='bg-primary text-white rounded px-8 py-2 hover:scale-102 transition-all cursor-pointer'
+                            >
+                                Submit
+                            </button>
+
+                        </form>
+
+                    </div>
+
                 </div>
 
             </div>
@@ -121,4 +186,4 @@ const Blog = () => {
     ) : <div>Loading...</div>
 }
 
-export default Blog
+export default Blog;
