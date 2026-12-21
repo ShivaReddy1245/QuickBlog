@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { blog_data, assets, comments_data } from '../assets/assets'
 import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
 import moment from 'moment'
 
 const Blog = () => {
@@ -15,15 +16,18 @@ const Blog = () => {
     const [name, setName] = useState('')
     const [content, setContent] = useState('')
 
+    // Fetch Blog Data
     const fetchBlogData = async () => {
-        const data = blog_data.find(item => item._id === id)
-        setData(data)
+        const blog = blog_data.find(item => item._id === id)
+        setData(blog)
     }
 
+    // Fetch Comments
     const fetchComments = async () => {
         setComments(comments_data)
     }
 
+    // Add New Comment
     const addComment = async (e) => {
         e.preventDefault()
 
@@ -39,22 +43,27 @@ const Blog = () => {
         setContent('')
     }
 
+    // Fetch data whenever ID changes
     useEffect(() => {
         fetchBlogData()
         fetchComments()
     }, [id])
 
     return data ? (
+
         <div className='relative'>
 
+            {/* Background Image */}
             <img
                 src={assets.gradientBackground}
                 alt=""
                 className='absolute -top-50 -z-1 opacity-50'
             />
 
+            {/* Navbar */}
             <Navbar />
 
+            {/* Blog Header */}
             <div className='text-center mt-20 text-gray-600'>
 
                 <p className='text-primary py-4 font-medium'>
@@ -75,14 +84,15 @@ const Blog = () => {
 
             </div>
 
+            {/* Blog Content */}
             <div>
 
                 <div className='mx-5 max-w-5xl md:mx-auto my-10 mt-6'>
 
                     <img
                         src={data.image}
-                        alt=""
-                        className='rounded-3xl mb-5'
+                        alt={data.title}
+                        className='rounded-3xl mb-5 w-full'
                     />
 
                     <div
@@ -94,15 +104,18 @@ const Blog = () => {
 
                 </div>
 
-                {/* Comment section */}
+                {/* Comment Section */}
+                <div className='mt-14 mb-10 max-w-3xl mx-auto px-5'>
 
-                <div className='mt-14 mb-10 max-w-3xl mx-auto'>
+                    <p className='font-semibold mb-5'>
+                        Comments ({comments.length})
+                    </p>
 
-                    <p>Comments ({comments.length})</p>
-
+                    {/* Display Comments */}
                     <div className='flex flex-col gap-4'>
 
-                        {comments.map((items, index) => (
+                        {comments.map((item, index) => (
+
                             <div
                                 key={index}
                                 className='relative bg-primary/2 border border-primary/5 max-w-xl p-4 rounded text-gray-600'
@@ -112,33 +125,33 @@ const Blog = () => {
 
                                     <img
                                         src={assets.user_icon}
-                                        alt=""
+                                        alt="User"
                                         className='w-6'
                                     />
 
                                     <div>
                                         <p className='text-sm font-semibold'>
-                                            {items.name || 'User'}
+                                            {item.name || 'User'}
                                         </p>
 
                                         <p className='text-sm'>
-                                            {items.content}
+                                            {item.content}
                                         </p>
-                                    </div>
-
-                                    <div className='absolute right-4 bottom-3 flex items-center gap-2 text-xs'>
-                                        {moment(items.createdAt).fromNow()}
                                     </div>
 
                                 </div>
 
+                                <div className='text-xs text-right'>
+                                    {moment(item.createdAt).fromNow()}
+                                </div>
+
                             </div>
+
                         ))}
 
                     </div>
 
                     {/* Add Comment Section */}
-
                     <div className='max-w-3xl mx-auto mt-10'>
 
                         <p className='font-semibold mb-4'>
@@ -163,9 +176,9 @@ const Blog = () => {
                                 onChange={(e) => setContent(e.target.value)}
                                 value={content}
                                 placeholder='Comment'
-                                className='w-full p-2 border border-gray-300 rounded outline-none h-48'
                                 required
-                            ></textarea>
+                                className='w-full p-2 border border-gray-300 rounded outline-none h-48'
+                            />
 
                             <button
                                 type="submit"
@@ -180,10 +193,54 @@ const Blog = () => {
 
                 </div>
 
+                {/* Share Buttons */}
+                <div className='my-24 max-w-3xl mx-auto px-5'>
+
+                    <p className='font-semibold my-4'>
+                        Share this article on social media
+                    </p>
+
+                    <div className='flex items-center gap-4'>
+
+                        <img
+                            src={assets.facebook_icon}
+                            width={50}
+                            alt="Facebook"
+                            className='cursor-pointer'
+                        />
+
+                        <img
+                            src={assets.twitter_icon}
+                            width={50}
+                            alt="Twitter"
+                            className='cursor-pointer'
+                        />
+
+                        <img
+                            src={assets.googleplus_icon}
+                            width={50}
+                            alt="Google Plus"
+                            className='cursor-pointer'
+                        />
+
+                    </div>
+
+                </div>
+
             </div>
 
+            {/* Footer */}
+            <Footer />
+
         </div>
-    ) : <div>Loading...</div>
+
+    ) : (
+
+        <div className='text-center mt-20'>
+            Loading...
+        </div>
+
+    )
 }
 
-export default Blog;
+export default Blog
