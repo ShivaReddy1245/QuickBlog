@@ -1,26 +1,32 @@
 
 import React, { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { blog_data, assets } from '../assets/assets'
+import { blog_data, assets, comments_data } from '../assets/assets'
 import Navbar from '../components/Navbar'
-import Moment from 'moment'
+import moment from 'moment'
 
 const Blog = () => {
 
     const { id } = useParams()
+
     const [data, setData] = useState(null)
+    const [comments, setComments] = useState([])
 
     const fetchBlogData = async () => {
         const data = blog_data.find(item => item._id === id)
         setData(data)
     }
 
+    const fetchComments = async () => {
+        setComments(comments_data)
+    }
+
     useEffect(() => {
         fetchBlogData()
+        fetchComments()
     }, [id])
 
     return data ? (
-
         <div className='relative'>
 
             <img
@@ -34,7 +40,7 @@ const Blog = () => {
             <div className='text-center mt-20 text-gray-600'>
 
                 <p className='text-primary py-4 font-medium'>
-                    Published on {Moment(data.createdAt).format('MMMM Do YYYY')}
+                    Published on {moment(data.createdAt).format('MMMM Do YYYY')}
                 </p>
 
                 <h1 className='text-2xl sm:text-5xl font-semibold max-w-2xl mx-auto text-gray-800'>
@@ -52,6 +58,7 @@ const Blog = () => {
             </div>
 
             <div>
+
                 <div className='mx-5 max-w-5xl md:mx-auto my-10 mt-6'>
 
                     <img
@@ -62,14 +69,55 @@ const Blog = () => {
 
                     <div
                         className='rich-text max-w-3xl mx-auto'
-                        dangerouslySetInnerHTML={{ __html: data.description }}
+                        dangerouslySetInnerHTML={{
+                            __html: data.description
+                        }}
                     />
 
                 </div>
+
+                {/* Comment section */}
+
+                <div className='mt-14 mb-10 max-w-3xl mx-auto'>
+
+                    <p>Comments ({comments.length})</p>
+
+                    <div className='flex flex-col gap-4'>
+
+                        {comments.map((items, index) => (
+                            <div
+                                key={index}
+                                className='relative bg-primary/2 border border-primary/5 max-w-xl p-4 rounded text-gray-600'
+                            >
+
+                                <div className='flex items-center gap-2 mb-2'>
+
+                                    <img
+                                        src={assets.user_icon}
+                                        alt=""
+                                        className='w-6'
+                                    />
+
+                                    <p className='text-sm max-w-md ml-8'>
+                                        {items.content}
+                                    </p>
+
+                                    <div className='absolute right-4 bottom-3 flex items-center gap-2 text-xs'>
+                                        {moment(items.createdAt).fromNow()}
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        ))}
+
+                    </div>
+
+                </div>
+
             </div>
 
         </div>
-
     ) : <div>Loading...</div>
 }
 
